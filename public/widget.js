@@ -23,18 +23,32 @@
 
   var frame = document.createElement("iframe");
   frame.title = "Chat assistant";
-  frame.style.cssText =
-    "position:fixed;bottom:88px;right:20px;width:380px;height:560px;max-width:calc(100vw - 40px);max-height:calc(100vh - 110px);" +
-    "border:none;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:white;";
+  var frameBase =
+    "position:fixed;border:none;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;background:white;";
+  var desktop =
+    "bottom:88px;right:20px;width:380px;height:560px;max-width:calc(100vw - 40px);max-height:calc(100vh - 110px);border-radius:16px;";
+  // Phones: full width above the button so the chat stays readable.
+  // (iframes don't stretch between top/bottom, so the height is explicit; dvh wins where supported)
+  var mobile =
+    "left:0;top:0;width:100%;height:calc(100vh - 88px);height:calc(100dvh - 88px);border-radius:0 0 16px 16px;";
 
   var open = false;
+  function layout() {
+    frame.style.cssText =
+      frameBase + (window.innerWidth < 480 ? mobile : desktop) + "display:" + (open ? "block" : "none") + ";";
+  }
+  layout();
+  window.addEventListener("resize", layout);
+
   button.addEventListener("click", function () {
     open = !open;
     if (open && !frame.src) frame.src = origin + "/embed/" + encodeURIComponent(key);
-    frame.style.display = open ? "block" : "none";
+    layout();
     button.innerHTML = open ? closeIcon : chatIcon;
     button.setAttribute("aria-label", open ? "Close chat" : "Open chat");
+    button.setAttribute("aria-expanded", String(open));
   });
+  button.setAttribute("aria-expanded", "false");
 
   document.body.appendChild(frame);
   document.body.appendChild(button);

@@ -1,0 +1,148 @@
+<!doctype html>
+<!--
+  DocuMind widget demo: a fake customer website for "BrightVolt Solar" (fictional company).
+
+  How to use it:
+    1. Start the app (npm run dev) and open a workspace that has the samples/ documents indexed.
+    2. Copy the workspace's widget key from Website widget (the data-key value in the snippet).
+    3. Open http://localhost:3000/demo-site.html?key=YOUR_WIDGET_KEY
+       Optional: &color=%23f59e0b to try a different button color (data-color).
+    Alternatively, paste the key into DEFAULT_KEY below and open the page without ?key=.
+
+  Testing allowed domains:
+    The app's own host (localhost) is always allowed, so to see the "not enabled for this website"
+    message open the page through another host name, e.g. http://127.0.0.1:3000/demo-site.html?key=...
+    with allowed domains set to "example.com". Add "127.0.0.1" to the list and it works again.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BrightVolt Solar | Clean energy for your home</title>
+    <style>
+      :root {
+        --sun: #f59e0b;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: #e2e8f0;
+        --bg: #fffbeb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        color: var(--ink);
+        background: #fff;
+        line-height: 1.6;
+      }
+      a { color: inherit; }
+      .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+      header { border-bottom: 1px solid var(--line); }
+      header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+      .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+      .logo span { width: 28px; height: 28px; border-radius: 50%; background: var(--sun); display: inline-block; }
+      nav { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
+      nav a { text-decoration: none; }
+      .hero { background: var(--bg); padding: 72px 0; }
+      .hero h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin: 0 0 16px; max-width: 640px; }
+      .hero p { font-size: 18px; color: var(--muted); max-width: 560px; margin: 0 0 28px; }
+      .cta { display: inline-block; background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+      section { padding: 56px 0; }
+      h2 { font-size: 28px; margin: 0 0 24px; }
+      .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      .card { border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+      .card h3 { margin: 0 0 6px; font-size: 17px; }
+      .card p { margin: 0; color: var(--muted); font-size: 15px; }
+      .help { background: #f8fafc; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .help p { color: var(--muted); max-width: 620px; }
+      .notice {
+        margin: 16px 0 0; padding: 12px 16px; border-radius: 10px; font-size: 14px;
+        background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; display: none;
+      }
+      footer { padding: 32px 0; font-size: 13px; color: var(--muted); }
+      @media (max-width: 640px) { nav { display: none; } .hero { padding: 48px 0; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="logo"><span aria-hidden="true"></span> BrightVolt Solar</div>
+        <nav aria-label="Main">
+          <a href="#products">Products</a>
+          <a href="#support">Support</a>
+          <a href="#">Financing</a>
+          <a href="#">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div class="wrap">
+          <h1>Solar power for your home, installed in a day.</h1>
+          <p>Panels, the H5 Hybrid Inverter and the Store 10 battery, with a 12-year warranty and support that answers in seconds.</p>
+          <a class="cta" href="#products">See our systems</a>
+        </div>
+      </div>
+
+      <section id="products">
+        <div class="wrap">
+          <h2>Our systems</h2>
+          <div class="grid">
+            <div class="card">
+              <h3>H5 Hybrid Inverter</h3>
+              <p>Battery-ready inverter with app monitoring and automatic grid sync.</p>
+            </div>
+            <div class="card">
+              <h3>Store 10 Battery</h3>
+              <p>10 kWh of storage. Keeps essential circuits running during outages.</p>
+            </div>
+            <div class="card">
+              <h3>Flexible financing</h3>
+              <p>5, 10 or 15-year plans with no early repayment fee.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="support" class="help">
+        <div class="wrap">
+          <h2>Need help?</h2>
+          <p>
+            Ask our assistant anything about error codes, warranty, installation or billing. Click the chat
+            button in the bottom-right corner. Try: <em>"My inverter shows E-03, what should I do?"</em>
+          </p>
+          <p id="widget-notice" class="notice" role="alert"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">BrightVolt Solar is a fictional company created for the DocuMind demo.</div>
+    </footer>
+
+    <script>
+      // Paste a widget key here to open the page without ?key=...
+      var DEFAULT_KEY = "";
+
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var key = params.get("key") || DEFAULT_KEY;
+        if (!key) {
+          var notice = document.getElementById("widget-notice");
+          notice.textContent =
+            "Widget not loaded: add ?key=YOUR_WIDGET_KEY to the URL (find it in DocuMind > Website widget).";
+          notice.style.display = "block";
+          return;
+        }
+        // Same tag a customer would paste, created dynamically so the key can come from the URL.
+        var s = document.createElement("script");
+        s.src = "/widget.js";
+        s.async = true;
+        s.setAttribute("data-key", key);
+        s.setAttribute("data-color", params.get("color") || "#f59e0b");
+        document.body.appendChild(s);
+      })();
+    </script>
+  </body>
+</html>
