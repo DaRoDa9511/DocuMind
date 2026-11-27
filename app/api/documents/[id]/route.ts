@@ -16,8 +16,12 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   if (!doc) return json({ error: "Not found." }, 404);
 
   const admin = createAdminClient();
-  await admin.storage.from("documents").remove([doc.storage_path as string]);
+  const { error: storageError } = await admin.storage.from("documents").remove([doc.storage_path as string]);
+  if (storageError) console.error("[api/documents/delete] storage", storageError);
   const { error } = await admin.from("documents").delete().eq("id", id); // chunks cascade
-  if (error) return json({ error: error.message }, 500);
+  if (error) {
+    console.error("[api/documents/delete]", error);
+    return json({ error: "Could not delete the document. Please try again." }, 500);
+  }
   return json({ ok: true });
 }

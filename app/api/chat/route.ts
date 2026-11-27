@@ -4,6 +4,8 @@ import { getSessionUser, getWorkspace, json } from "@/lib/workspaces";
 import { checkMessageLimit } from "@/lib/usage";
 import { resolveConversation } from "@/lib/rag/conversations";
 import { streamAnswer } from "@/lib/rag/answer";
+import { describeAIError } from "@/lib/rag/openai";
+import { APP_CHAT_LIMIT, hitRateLimit, tooManyRequests } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -27,6 +29,9 @@ export async function POST(req: Request) {
   if (!ws) return json({ error: "Workspace not found." }, 404);
 
   const admin = createAdminClient();
+  if (!(await hitRateLimit(admin, `app:${user.id}`, APP_CHAT_LIMIT))) {
+    return tooManyRequests(APP_CHAT_LIMIT.windowSeconds);
+  }
   const limitError = await checkMessageLimit(admin, ws);
   if (limitError) return json({ error: limitError }, 402);
 
@@ -35,6 +40,8 @@ export async function POST(req: Request) {
     return await streamAnswer({ admin, workspaceId, conversationId: convId, question: message, assistantName: ws.assistant_name });
   } catch (err) {
     console.error("[api/chat]", err);
-    return json({ error: "Could not answer right now. Check the server logs and your OpenAI key." }, 500);
+    const ai = describeAIError(err);
+    if (ai) return json({ error: ai.appMessage }, ai.status);
+    return json({ error: "Could not answer right now. Please try again." }, 500);
   }
 }

@@ -51,7 +51,7 @@ export default async function WorkspacesPage({ searchParams }: { searchParams: P
         <h2 className="font-medium">New workspace</h2>
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <div className="flex gap-2">
-          <input name="name" className="input" placeholder="e.g. BrightVolt Support" required maxLength={80} />
+          <input name="name" className="input" placeholder="e.g. BrightVolt Support" aria-label="Workspace name" required maxLength={80} />
           <button className="btn-primary shrink-0"><Plus className="h-4 w-4" /> Create</button>
         </div>
       </form>

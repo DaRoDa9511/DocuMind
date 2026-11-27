@@ -50,15 +50,19 @@ export async function POST(req: Request) {
     status: "processing",
     created_by: user.id,
   });
-  if (insertError) return json({ error: insertError.message }, 500);
+  if (insertError) {
+    console.error("[api/documents] insert", insertError);
+    return json({ error: "Could not save the document. Please try again." }, 500);
+  }
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const { error: uploadError } = await admin.storage
     .from("documents")
     .upload(storagePath, buffer, { contentType: CONTENT_TYPES[kind], upsert: false });
   if (uploadError) {
+    console.error("[api/documents] upload", uploadError);
     await admin.from("documents").delete().eq("id", documentId);
-    return json({ error: `Upload failed: ${uploadError.message}` }, 500);
+    return json({ error: "Upload failed. Please try again." }, 500);
   }
 
   await ingestDocument(admin, { workspaceId: ws.id, documentId, buffer, kind });

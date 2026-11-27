@@ -59,7 +59,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ work
               <tr key={d.id}>
                 <td className="max-w-xs px-4 py-3">
                   <p className="truncate font-medium">{d.name}</p>
-                  <p className="text-xs uppercase text-slate-400">
+                  <p className="text-xs uppercase text-slate-500">
                     {d.kind}
                     {d.page_count ? ` · ${d.page_count} pages` : ""}
                   </p>

@@ -40,7 +40,10 @@ export async function updateWidgetSettings(workspaceId: string, formData: FormDa
     })
     .eq("id", ws.id);
 
-  if (error) redirect(`${back}?error=${encodeURIComponent(error.message)}`);
+  if (error) {
+    console.error("[updateWidgetSettings]", error);
+    redirect(`${back}?error=${encodeURIComponent("Could not save the settings. Please try again.")}`);
+  }
   revalidatePath(back);
   redirect(`${back}?saved=1`);
 }

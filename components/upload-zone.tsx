@@ -58,7 +58,17 @@ export function UploadZone({ workspaceId }: { workspaceId: string }) {
           upload(e.dataTransfer.files);
         }}
         onClick={() => !busy && inputRef.current?.click()}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition ${
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !busy) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="Upload documents: PDF, DOCX, TXT or Markdown, up to 10 MB each"
+        aria-disabled={busy}
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
           dragging ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-white hover:border-brand-500"
         }`}
       >
@@ -79,7 +89,7 @@ export function UploadZone({ workspaceId }: { workspaceId: string }) {
       </div>
 
       {items.length > 0 && (
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-4 space-y-2" aria-live="polite">
           {items.map((item, i) => (
             <li key={`${item.name}-${i}`} className="flex items-center gap-2 text-sm">
               {item.state === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-brand-600" />}

@@ -45,7 +45,7 @@ export default async function AnalyticsPage({ params }: { params: Promise<{ work
           <div key={s.label} className="card p-5">
             <p className="text-sm text-slate-500">{s.label}</p>
             <p className="mt-1 text-3xl font-semibold">{s.value}</p>
-            <p className="mt-1 text-xs text-slate-400">{s.hint}</p>
+            <p className="mt-1 text-xs text-slate-500">{s.hint}</p>
           </div>
         ))}
       </div>
@@ -64,7 +64,7 @@ export default async function AnalyticsPage({ params }: { params: Promise<{ work
             </div>
           ))}
         </div>
-        <div className="mt-2 flex justify-between text-[10px] text-slate-400">
+        <div className="mt-2 flex justify-between text-[10px] text-slate-500">
           <span>{a.daily[0]?.date}</span>
           <span>{a.daily[a.daily.length - 1]?.date}</span>
         </div>
@@ -80,7 +80,7 @@ export default async function AnalyticsPage({ params }: { params: Promise<{ work
             {a.unanswered.map((u, i) => (
               <li key={i} className="flex justify-between gap-4 py-2 text-sm">
                 <span className="text-slate-700">{u.question}</span>
-                <span className="shrink-0 text-xs text-slate-400">{new Date(u.at).toLocaleDateString("en-US")}</span>
+                <span className="shrink-0 text-xs text-slate-500">{new Date(u.at).toLocaleDateString("en-US")}</span>
               </li>
             ))}
             {a.unanswered.length === 0 && <li className="py-6 text-center text-sm text-slate-500">Nothing here yet.</li>}

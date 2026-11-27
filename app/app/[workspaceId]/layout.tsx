@@ -16,9 +16,10 @@ export default async function WorkspaceLayout({
   const role = await getRole(supabase, ws.id, user.id);
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
+    // Fixed-height shell: the sidebar stays put and each page scrolls inside <main>.
+    <div className="flex h-dvh flex-col md:flex-row">
       <Sidebar workspaceId={ws.id} workspaceName={ws.name} plan={ws.plan} role={role ?? "member"} email={user.email ?? ""} />
-      <main className="min-w-0 flex-1">{children}</main>
+      <main id="main" className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
     </div>
   );
 }

@@ -18,10 +18,22 @@ body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
 
+/* Visible keyboard focus for links and icon buttons that don't set their own. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
 @layer components {
   .btn-primary,
   .btn-secondary {
     @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
   }
   .btn-primary {
     @apply bg-brand-600 text-white hover:bg-brand-700;

@@ -4,6 +4,8 @@ import { json } from "@/lib/workspaces";
 import { checkMessageLimit } from "@/lib/usage";
 import { resolveConversation } from "@/lib/rag/conversations";
 import { streamAnswer } from "@/lib/rag/answer";
+import { describeAIError } from "@/lib/rag/openai";
+import { WIDGET_LIMIT, clientIp, hitRateLimit, tooManyRequests } from "@/lib/rate-limit";
 import type { Workspace } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -25,6 +27,11 @@ export async function POST(req: Request) {
   const { widgetKey, conversationId, message } = parsed.data;
 
   const admin = createAdminClient();
+  // Per visitor and per widget: 20 messages / minute.
+  if (!(await hitRateLimit(admin, `widget:${widgetKey}:${clientIp(req)}`, WIDGET_LIMIT))) {
+    return tooManyRequests(WIDGET_LIMIT.windowSeconds);
+  }
+
   const { data } = await admin
     .from("workspaces")
     .select("*")
@@ -42,6 +49,8 @@ export async function POST(req: Request) {
     return await streamAnswer({ admin, workspaceId: ws.id, conversationId: convId, question: message, assistantName: ws.assistant_name });
   } catch (err) {
     console.error("[api/widget/chat]", err);
-    return json({ error: "Could not answer right now." }, 500);
+    const ai = describeAIError(err);
+    if (ai) return json({ error: ai.publicMessage }, ai.status);
+    return json({ error: "Could not answer right now. Please try again." }, 500);
   }
 }

@@ -34,7 +34,7 @@ export default async function ChatPage({ params }: { params: Promise<{ workspace
   }
 
   return (
-    <div className="h-[calc(100vh-7rem)] md:h-screen">
+    <div className="h-full">
       <ChatPanel
         endpoint="/api/chat"
         body={{ workspaceId: ws.id }}

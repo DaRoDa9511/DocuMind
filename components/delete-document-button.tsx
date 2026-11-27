@@ -32,7 +32,7 @@ export function DeleteDocumentButton({ id, name }: { id: string; name: string })
     <button
       onClick={() => setConfirming(true)}
       aria-label={`Delete ${name}`}
-      className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+      className="rounded p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
     >
       <Trash2 className="h-4 w-4" />
     </button>

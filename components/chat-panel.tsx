@@ -140,14 +140,20 @@ export function ChatPanel({
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
           <p className="font-semibold">{title}</p>
           {messages.length > 0 && (
-            <button onClick={reset} className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900">
-              <RotateCcw className="h-3.5 w-3.5" /> New chat
+            <button onClick={reset} className="flex items-center gap-1 rounded text-xs text-slate-600 hover:text-slate-900">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> New chat
             </button>
           )}
         </div>
       )}
 
-      <div className={`min-h-0 flex-1 space-y-4 overflow-y-auto ${compact ? "p-3" : "p-6"}`}>
+      <div
+        role="log"
+        aria-live="polite"
+        aria-busy={loading}
+        aria-label="Conversation"
+        className={`min-h-0 flex-1 space-y-4 overflow-y-auto ${compact ? "p-3" : "p-6"}`}
+      >
         <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-slate-100 px-4 py-3 text-sm">{welcome}</div>
 
         {messages.length === 0 && suggestions.length > 0 && (
@@ -194,16 +200,17 @@ export function ChatPanel({
                       <FileText className="h-3 w-3 shrink-0 text-brand-600" />
                       <span className="font-semibold">[{c.n}]</span>
                       <span className="truncate">{c.documentName}</span>
-                      {c.page && <span className="shrink-0 text-slate-400">· p. {c.page}</span>}
+                      {c.page && <span className="shrink-0 text-slate-500">· p. {c.page}</span>}
                     </span>
                   ))}
                 </div>
               )}
 
               {m.id && !m.pending && (
-                <div className="mt-1 flex gap-1 text-slate-400">
+                <div className="mt-1 flex gap-1 text-slate-500">
                   <button
                     aria-label="Helpful"
+                    aria-pressed={m.feedback === 1}
                     onClick={() => rate(m.id!, 1)}
                     className={`rounded p-1 hover:bg-slate-100 ${m.feedback === 1 ? "text-emerald-600" : ""}`}
                   >
@@ -211,6 +218,7 @@ export function ChatPanel({
                   </button>
                   <button
                     aria-label="Not helpful"
+                    aria-pressed={m.feedback === -1}
                     onClick={() => rate(m.id!, -1)}
                     className={`rounded p-1 hover:bg-slate-100 ${m.feedback === -1 ? "text-red-600" : ""}`}
                   >
@@ -221,7 +229,11 @@ export function ChatPanel({
             </div>
           ),
         )}
-        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && (
+          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
         <div ref={bottomRef} />
       </div>
 
@@ -236,6 +248,7 @@ export function ChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask a question…"
+          aria-label="Your question"
           maxLength={compact ? 1000 : 2000}
           className="input"
           disabled={loading}

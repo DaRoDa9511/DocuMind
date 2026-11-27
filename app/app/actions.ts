@@ -9,6 +9,9 @@ export async function createWorkspace(formData: FormData) {
 
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("create_workspace", { p_name: name });
-  if (error || !data) redirect(`/app?error=${encodeURIComponent(error?.message ?? "Could not create the workspace.")}`);
+  if (error || !data) {
+    if (error) console.error("[createWorkspace]", error);
+    redirect(`/app?error=${encodeURIComponent("Could not create the workspace. Please try again.")}`);
+  }
   redirect(`/app/${data as string}/documents`);
 }
