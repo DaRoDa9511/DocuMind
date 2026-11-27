@@ -10,12 +10,13 @@ cp .env.example .env.local
 npm run typecheck   # revisa que todo compile
 ```
 
-Si `typecheck` muestra algún error, pásaselo a Claude Code junto con este proyecto. El código se escribió sin poder instalar dependencias, así que esta es la primera compilación real.
+`typecheck` y `npm run build` deben terminar sin errores.
 
 ## 2. Supabase (nuevo proyecto, aparte de BookFlow)
 
 1. Crea un proyecto nuevo en supabase.com.
-2. En **SQL Editor**, pega y ejecuta todo `supabase/migrations/0001_init.sql`.
+2. En **SQL Editor**, pega y ejecuta `supabase/migrations/0001_init.sql` y después `supabase/migrations/0002_rate_limits.sql`.
+   Opcional: ejecuta `supabase/tests/rls_checks.sql`; todas las filas deben decir PASS.
 3. En **Project Settings → API**, copia en `.env.local`:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
@@ -56,7 +57,11 @@ npm run dev
    - "Is the technician visit free?"
    - "¿Cuánto cuesta mover el sistema?" (responde en español aunque los documentos estén en inglés)
    - "Do you sell pizza?" (debe aparecer como pregunta sin respuesta en **Analytics**)
-4. En **Website widget**, abre **Preview the widget**.
+4. En **Website widget**, abre **Preview the widget**, o abre la web de prueba
+   `http://localhost:3000/demo-site.html?key=TU_WIDGET_KEY`.
+
+Atajo: con `DEMO_PASSWORD` en `.env.local`, `npm run seed` crea el usuario demo, el workspace
+"BrightVolt Support" con los documentos indexados y unas 30 preguntas repartidas en 14 días.
 
 ## 6. Para el portafolio
 

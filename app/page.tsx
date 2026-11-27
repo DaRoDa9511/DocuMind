@@ -87,12 +87,13 @@ export default function Landing() {
             </p>
           </div>
           <div className="mt-4 max-w-xl rounded-2xl rounded-bl-sm bg-slate-100 px-4 py-3 text-sm text-slate-800">
-            E-03 means the grid voltage is out of range. Turn the inverter off at the AC isolator, wait 5 minutes and turn
-            it back on <sup className="font-semibold text-brand-600">[1]</sup>. If it appears more than 3 times in a day,
-            book a technician visit, which is covered under warranty <sup className="font-semibold text-brand-600">[2]</sup>.
+            E-03 means the grid voltage is out of range. Switch off the AC and DC isolators, wait 5 minutes and switch them
+            back on <sup className="font-semibold text-brand-600">[1]</sup>. If it appears more than 3 times in one day,
+            book a technician visit, which is free during the warranty period{" "}
+            <sup className="font-semibold text-brand-600">[2]</sup>.
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-md bg-white px-2 py-1 text-slate-600 ring-1 ring-slate-200">[1] Inverter Manual · p. 12</span>
-              <span className="rounded-md bg-white px-2 py-1 text-slate-600 ring-1 ring-slate-200">[2] Warranty Policy · p. 3</span>
+              <span className="rounded-md bg-white px-2 py-1 text-slate-600 ring-1 ring-slate-200">[1] brightvolt-inverter-manual.md</span>
+              <span className="rounded-md bg-white px-2 py-1 text-slate-600 ring-1 ring-slate-200">[2] brightvolt-warranty-policy.pdf · p. 2</span>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isUuid } from "@/lib/workspaces";
+import { isUuid } from "@/lib/ids";
 
 /** Reuses a conversation if it belongs to this workspace and channel, otherwise starts a new one. */
 export async function resolveConversation(

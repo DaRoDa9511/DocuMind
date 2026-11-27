@@ -4,6 +4,9 @@ DocuMind is a multi-tenant SaaS that turns a company's manuals, policies and FAQ
 
 **Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Auth, Postgres + pgvector, Storage, RLS) · OpenAI (embeddings + chat) · Stripe (subscriptions)
 
+<!-- TODO (phase 8): live demo URL, demo credentials and screenshots in docs/screenshots/ -->
+**Live demo:** _coming soon_
+
 ## Features
 
 - **Workspaces with roles:** each company gets an isolated knowledge base with owner and member roles.
@@ -55,7 +58,10 @@ flowchart LR
 - Column-level grants: owners can edit the widget settings but not `plan` or the Stripe fields, which only the server writes.
 - `chunks`, Storage and `match_chunks` are only reachable through the service-role key, which stays on the server. Every API route checks membership before using it.
 - The widget iframe checks the parent page's domain against the workspace's allow-list.
+- Rate limiting without external services: the public widget chat allows 20 messages per minute per visitor IP and widget, and the in-app chat 30 per minute per user (`hit_rate_limit()` in Postgres, HTTP 429 when exceeded).
+- Errors returned to the browser never include database or provider details. OpenAI problems (invalid key, no credit, overload) show an actionable message in the app and a neutral one in the public widget.
 - Stripe webhooks are verified with the signing secret.
+- `supabase/tests/rls_checks.sql` proves the isolation rules: it runs each check as the `authenticated` and `anon` roles and prints PASS/FAIL.
 
 ## Getting started
 
@@ -69,9 +75,10 @@ cp .env.example .env.local
 ### 2. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Run `supabase/migrations/0001_init.sql`, either in the SQL Editor or with `supabase db push`.
-3. Copy the project URL, the anon key and the service-role key into `.env.local`.
-4. Under Authentication → URL Configuration, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect URLs. For quick local testing you can turn off "Confirm email".
+2. Run the migrations in order (`0001_init.sql`, then `0002_rate_limits.sql`), either in the SQL Editor or with `supabase db push`.
+3. Optional: run `supabase/tests/rls_checks.sql` in the SQL Editor. Every row should say PASS.
+4. Copy the project URL, the anon key and the service-role key into `.env.local`.
+5. Under Authentication → URL Configuration, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect URLs. For quick local testing you can turn off "Confirm email".
 
 ### 3. OpenAI
 
@@ -101,6 +108,16 @@ Open http://localhost:3000, create an account and a workspace, then upload the f
 - "How much does it cost to move the system?"
 - "Do you sell pizza?" (should be logged as unanswered)
 
+### 6. Demo data and widget test page
+
+```bash
+npm run seed
+```
+
+Creates a demo user (`DEMO_EMAIL`, default `demo@example.com`, with `DEMO_PASSWORD`), the "BrightVolt Support" workspace with the samples indexed, and about 30 real questions spread over the last 14 days so Analytics has data. Re-running it rebuilds the demo workspace.
+
+To see the widget on a "customer" website, open `http://localhost:3000/demo-site.html?key=YOUR_WIDGET_KEY` (the key is printed by the seed and shown under **Website widget**).
+
 ## Deploying to Vercel
 
 1. Import the repo in Vercel and add the same environment variables, with `NEXT_PUBLIC_SITE_URL` set to the production URL.
@@ -120,14 +137,16 @@ components/                 Chat panel, upload zone, sidebar…
 lib/rag/                    extract → chunk → embed → retrieve → answer
 lib/                        Supabase clients, plans, usage limits, analytics
 public/widget.js            Embeddable script
-supabase/migrations/        Schema, RLS, vector search
+public/demo-site.html       Fake customer website to try the widget
+supabase/migrations/        Schema, RLS, vector search, rate limits
+supabase/tests/             RLS and privilege checks
+scripts/seed-demo.ts        Demo user, workspace and analytics data
 samples/                    Demo documents (fictional company)
 ```
 
 ## Roadmap
 
 - Background ingestion queue for large files, plus OCR for scanned PDFs
-- Rate limiting on the public widget endpoint
 - Member invitations
 - Hybrid search (keyword + vector) and reranking
 - Source previews that open the document at the cited page

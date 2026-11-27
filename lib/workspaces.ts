@@ -3,12 +3,9 @@ import { redirect } from "next/navigation";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Role, Workspace } from "@/lib/types";
+import { isUuid } from "@/lib/ids";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string) {
-  return UUID.test(value);
-}
+export { isUuid };
 
 /** For pages: returns the user or redirects to /login. */
 export async function requireUser(): Promise<{ supabase: SupabaseClient; user: User }> {
